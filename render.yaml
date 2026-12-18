@@ -1,0 +1,25 @@
+databases:
+  - name: ventas-db
+    databaseName: ventas
+    user: ventas
+    plan: free
+
+services:
+  - type: web
+    name: ventas-comisiones
+    runtime: python
+    plan: free
+    buildCommand: "bash build.sh"
+    startCommand: "python manage.py migrate --noinput && gunicorn ventas_project.wsgi:application"
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ventas-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: WEB_CONCURRENCY
+        value: 2

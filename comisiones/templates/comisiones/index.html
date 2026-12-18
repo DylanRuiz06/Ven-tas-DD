@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comisiones de ventas</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #1f4e79;
+      --accent-hover: #173b5c;
+      --danger: #b91c1c;
+      --warn-text: #92400e;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    [v-cloak] { display: none; }
+
+    .wrap {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+
+    .topbar .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 2px;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .muted { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+    .link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .link:hover { text-decoration: underline; }
+
+    main { padding-top: 24px; padding-bottom: 48px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .campo { display: flex; flex-direction: column; gap: 4px; }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="date"] {
+      font: inherit;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      min-width: 170px;
+    }
+
+    input[type="date"]:focus {
+      outline: 2px solid #bfdbfe;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      padding: 9px 18px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.65; cursor: default; }
+
+    .btn-link {
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .tarjetas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .tarjeta { margin-bottom: 0; }
+    .tarjeta .etiqueta {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .tarjeta strong { font-size: 1.3rem; font-weight: 600; }
+
+    .alerta {
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+    }
+    .alerta.error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+    }
+    .alerta.aviso {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tabla-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    thead th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f9fafb; }
+
+    tfoot th {
+      border-top: 2px solid var(--border);
+      border-bottom: none;
+      font-weight: 600;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .acciones { text-align: right; width: 1%; }
+
+    details.reglas summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      list-style-position: inside;
+    }
+    details.reglas[open] summary { margin-bottom: 12px; }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      padding-bottom: 24px;
+    }
+
+    @media (max-width: 720px) {
+      .tarjetas { grid-template-columns: 1fr; }
+      .topbar .wrap { align-items: flex-start; }
+      .btn { width: 100%; }
+      .campo { flex: 1 1 140px; }
+      input[type="date"] { width: 100%; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+{% verbatim %}
+  <div id="app" v-cloak>
+    <header class="topbar">
+      <div class="wrap">
+        <div>
+          <h1>Comisiones de ventas</h1>
+          <p class="muted">Filtra por rango de fechas y calcula la comisión de cada vendedor.</p>
+        </div>
+        <a class="link" href="/admin/">Administración</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <form class="card filtros" aria-label="Filtro de fechas" @submit.prevent="calcular">
+        <div class="campo">
+          <label for="desde">Desde</label>
+          <input id="desde" type="date" v-model="desde">
+        </div>
+        <div class="campo">
+          <label for="hasta">Hasta</label>
+          <input id="hasta" type="date" v-model="hasta">
+        </div>
+        <button class="btn" type="submit" :disabled="cargando">
+          {{ cargando ? 'Calculando…' : 'Calcular comisiones' }}
+        </button>
+      </form>
+
+      <p v-if="error" class="alerta error" role="alert">{{ error }}</p>
+
+      <template v-if="resultado">
+        <section class="tarjetas" aria-label="Totales del periodo">
+          <article class="card tarjeta">
+            <span class="etiqueta">Ventas en el periodo</span>
+            <strong>{{ resultado.totales.num_ventas }}</strong>
+          </article>
+          <article class="card tarjeta">
+            <span class="etiqueta">Total vendido</span>
+            <strong>{{ money(resultado.totales.total_ventas) }}</strong>
+          </article>
+          <article class="card tarjeta">
+            <span class="etiqueta">Comisión total</span>
+            <strong>{{ money(resultado.totales.comision) }}</strong>
+          </article>
+        </section>
+
+        <p v-if="resultado.totales.sin_regla > 0" class="alerta aviso">
+          Hay {{ resultado.totales.sin_regla }} venta(s) sin una regla aplicable; su comisión se calculó en 0.
+        </p>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Resumen por vendedor</h2>
+            <span class="muted">{{ formatoFecha(resultado.desde) }} — {{ formatoFecha(resultado.hasta) }}</span>
+          </div>
+          <div class="tabla-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vendedor</th>
+                  <th class="num">Ventas</th>
+                  <th class="num">Total vendido</th>
+                  <th class="num">Comisión</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="v in resultado.vendedores" :key="v.vendedor_id">
+                  <td>{{ v.vendedor }}</td>
+                  <td class="num">{{ v.num_ventas }}</td>
+                  <td class="num">{{ money(v.total_ventas) }}</td>
+                  <td class="num"><strong>{{ money(v.comision) }}</strong></td>
+                  <td class="acciones">
+                    <button
+                      v-if="v.num_ventas > 0"
+                      class="btn-link"
+                      type="button"
+                      @click="verDetalle(v)"
+                    >
+                      {{ seleccionado && seleccionado.vendedor_id === v.vendedor_id ? 'Ocultar' : 'Detalle' }}
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th>Total</th>
+                  <th class="num">{{ resultado.totales.num_ventas }}</th>
+                  <th class="num">{{ money(resultado.totales.total_ventas) }}</th>
+                  <th class="num">{{ money(resultado.totales.comision) }}</th>
+                  <th></th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <section v-if="seleccionado" class="card">
+          <div class="card-head">
+            <h2>Detalle de {{ seleccionado.vendedor }}</h2>
+            <button class="btn-link" type="button" @click="seleccionado = null">Cerrar</button>
+          </div>
+          <div class="tabla-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Descripción</th>
+                  <th class="num">Monto</th>
+                  <th>Regla</th>
+                  <th class="num">%</th>
+                  <th class="num">Comisión</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="d in seleccionado.detalle" :key="d.venta_id">
+                  <td>{{ formatoFecha(d.fecha) }}</td>
+                  <td>{{ d.descripcion || '—' }}</td>
+                  <td class="num">{{ money(d.monto) }}</td>
+                  <td>{{ d.regla || 'Sin regla' }}</td>
+                  <td class="num">{{ d.porcentaje === null ? '—' : d.porcentaje + '%' }}</td>
+                  <td class="num">{{ money(d.comision) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <details class="card reglas">
+          <summary>Reglas de comisión configuradas</summary>
+          <div class="tabla-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Regla</th>
+                  <th class="num">Desde</th>
+                  <th class="num">Hasta</th>
+                  <th class="num">%</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="r in resultado.reglas" :key="r.id">
+                  <td>{{ r.nombre }}</td>
+                  <td class="num">{{ money(r.monto_minimo) }}</td>
+                  <td class="num">{{ r.monto_maximo === null ? 'Sin límite' : money(r.monto_maximo) }}</td>
+                  <td class="num">{{ r.porcentaje }}%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </template>
+
+      <p v-else-if="cargando" class="muted">Cargando…</p>
+    </main>
+
+    <footer class="wrap">Los importes se muestran con redondeo a 2 decimales.</footer>
+  </div>
+
+  <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <script>
+    const { createApp } = Vue;
+
+    const formatoMoneda = new Intl.NumberFormat("es-CO", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+    function fechaISO(fecha) {
+      const anio = fecha.getFullYear();
+      const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+      const dia = String(fecha.getDate()).padStart(2, "0");
+      return `${anio}-${mes}-${dia}`;
+    }
+
+    createApp({
+      data() {
+        const hoy = new Date();
+        const primerDiaDelMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+        return {
+          desde: fechaISO(primerDiaDelMes),
+          hasta: fechaISO(hoy),
+          cargando: false,
+          error: "",
+          resultado: null,
+          seleccionado: null,
+        };
+      },
+      mounted() {
+        this.calcular();
+      },
+      methods: {
+        async calcular() {
+          if (!this.desde || !this.hasta) {
+            this.error = "Selecciona ambas fechas.";
+            return;
+          }
+          if (this.desde > this.hasta) {
+            this.error = "La fecha inicial no puede ser posterior a la fecha final.";
+            return;
+          }
+
+          this.cargando = true;
+          this.error = "";
+          try {
+            const parametros = new URLSearchParams({
+              desde: this.desde,
+              hasta: this.hasta,
+            });
+            const respuesta = await fetch(`/api/comisiones/?${parametros.toString()}`);
+            const datos = await respuesta.json();
+            if (!respuesta.ok) {
+              throw new Error(datos.error || "No se pudo calcular la comisión.");
+            }
+            this.resultado = datos;
+            this.seleccionado = null;
+          } catch (e) {
+            this.error = e.message || "Error de conexión con el servidor.";
+          } finally {
+            this.cargando = false;
+          }
+        },
+        verDetalle(vendedor) {
+          const mismo = this.seleccionado && this.seleccionado.vendedor_id === vendedor.vendedor_id;
+          this.seleccionado = mismo ? null : vendedor;
+        },
+        money(valor) {
+          return "$ " + formatoMoneda.format(Number(valor || 0));
+        },
+        formatoFecha(iso) {
+          if (!iso) return "";
+          const [anio, mes, dia] = iso.split("-");
+          return `${dia}/${mes}/${anio}`;
+        },
+      },
+    }).mount("#app");
+  </script>
+{% endverbatim %}
+</body>
+</html>
